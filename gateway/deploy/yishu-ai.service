@@ -1,0 +1,22 @@
+[Unit]
+Description=YishuPulse AI gateway (Claude Code proxy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yishu-ai
+Group=yishu-ai
+WorkingDirectory=/opt/yishu-ai
+EnvironmentFile=/etc/yishu-ai.env
+ExecStart=/usr/bin/node /opt/yishu-ai/server.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/yishu-ai
+
+[Install]
+WantedBy=multi-user.target

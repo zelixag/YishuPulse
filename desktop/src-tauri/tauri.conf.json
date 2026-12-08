@@ -1,0 +1,100 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "YishuPulse",
+  "version": "0.1.0",
+  "identifier": "com.yishu.pulse.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "wallpaper",
+        "title": "YishuPulse Wallpaper",
+        "width": 1024,
+        "height": 768,
+        "decorations": false,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "focus": false,
+        "visible": true
+      },
+      {
+        "label": "card",
+        "title": "Yishu Card",
+        "width": 376,
+        "height": 242,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "focus": false,
+        "visible": false
+      },
+      {
+        "label": "cleanup",
+        "title": "YishuPulse · C盘清理",
+        "width": 820,
+        "height": 760,
+        "minWidth": 620,
+        "minHeight": 480,
+        "decorations": true,
+        "transparent": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": false,
+        "resizable": true,
+        "center": true,
+        "visible": false
+      },
+      {
+        "label": "migrate",
+        "title": "YishuPulse · 搬到 D 盘",
+        "width": 860,
+        "height": 780,
+        "minWidth": 640,
+        "minHeight": 520,
+        "decorations": true,
+        "transparent": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": false,
+        "resizable": true,
+        "center": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["**"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "YishuPulse",
+    "copyright": "© 2026 YishuPulse",
+    "shortDescription": "住在桌面里的 AI 伙伴",
+    "longDescription": "用一句话让 AI 处理硬件、软件和文件：桌面壁纸、意图入口、电脑操作、健康监控与本地记录。",
+    "category": "Productivity",
+    "resources": {
+      "../../metabolize.ps1": "runtime/metabolize.ps1",
+      "../../ui-bridge.ps1": "runtime/ui-bridge.ps1"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

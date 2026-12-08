@@ -2,8 +2,18 @@
 logs/
 shortcuts-backup/
 .yishu-session/
+.yishu-agent/
+.yishu-router/
+.yishu-diagnose/
+.yishu-cleanup/
+.yishu-narrate/
 apps-index.json
 apps-usage.json
+ai-engine.json
+.yishu-engine/
+.secrets/
+quarantine/
+gateway/logs/
 
 # 系统 / 编辑器
 Thumbs.db

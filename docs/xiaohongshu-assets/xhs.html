@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>YishuPulse 小红书配图</title>
+<style>
+  :root {
+    --bg: #040a16;
+    --ink: #e8f4ff;
+    --muted: #94a3b8;
+    --faint: #64748b;
+    --cyan: #38bdf8;
+    --cyan-soft: #7dd3fc;
+    --teal: #34d399;
+    --red: #fb7185;
+    --line: rgba(125, 211, 252, 0.18);
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --sans: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1440px; overflow: hidden; background: var(--bg); }
+  body { font-family: var(--sans); color: var(--ink); }
+  .slide {
+    position: relative;
+    width: 1080px;
+    height: 1440px;
+    display: none;
+    overflow: hidden;
+    padding: 58px 72px;
+    background:
+      radial-gradient(900px 620px at 82% 8%, rgba(56, 189, 248, 0.16), transparent 62%),
+      radial-gradient(700px 560px at 8% 96%, rgba(52, 211, 153, 0.08), transparent 64%),
+      var(--bg);
+  }
+  .slide.active { display: block; }
+  .slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(125, 211, 252, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(125, 211, 252, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 78%);
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 78%);
+    pointer-events: none;
+  }
+  .topbar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 18px;
+    letter-spacing: 0.16em;
+    color: var(--faint);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--cyan-soft); font-weight: 600; }
+  .brand .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 14px var(--teal);
+  }
+  .brand small { color: var(--faint); font-weight: 400; letter-spacing: 0.12em; }
+  .eyebrow {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 54px;
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(8, 20, 36, 0.72);
+    font-family: var(--mono);
+    font-size: 18px;
+    letter-spacing: 0.14em;
+    color: var(--cyan-soft);
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  h1 {
+    position: relative;
+    z-index: 3;
+    margin-top: 28px;
+    font-size: 112px;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    font-weight: 800;
+  }
+  h1 .grad {
+    background: linear-gradient(96deg, #7dd3fc 8%, #34d399 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  h1.small { font-size: 88px; }
+  .sub {
+    position: relative;
+    z-index: 3;
+    margin-top: 24px;
+    max-width: 820px;
+    font-size: 29px;
+    line-height: 1.72;
+    color: var(--muted);
+  }
+  .sub b { color: var(--ink); font-weight: 600; }
+  .chips {
+    position: absolute;
+    left: 72px;
+    bottom: 104px;
+    z-index: 5;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    max-width: 900px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(4, 12, 24, 0.78);
+    font-family: var(--mono);
+    font-size: 17px;
+    color: var(--muted);
+  }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px var(--cyan); }
+  .footer {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    bottom: 38px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    color: var(--faint);
+  }
+  .footer b { color: var(--muted); font-weight: 500; }
+  .page { color: var(--cyan-soft); }
+  .wm {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: rgba(148, 163, 184, 0.7);
+  }
+
+  /* cover */
+  .cover-art {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    top: 686px;
+    height: 500px;
+    z-index: 2;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    overflow: hidden;
+    background: #02050b;
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.62), 0 0 90px rgba(56, 189, 248, 0.1);
+  }
+  .cover-art img.alien { width: 100%; height: 100%; object-fit: cover; object-position: center 44%; display: block; }
+  .cover-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(2, 5, 11, 0) 38%, rgba(2, 5, 11, 0.82) 100%);
+  }
+  .card-shot {
+    position: absolute;
+    right: 92px;
+    top: 956px;
+    z-index: 4;
+    width: 430px;
+    border-radius: 16px;
+    border: 1px solid rgba(125, 211, 252, 0.24);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.72);
+  }
+  .hud {
+    position: absolute;
+    left: 96px;
+    top: 1128px;
+    z-index: 5;
+    font-family: var(--mono);
+    font-size: 15px;
+    letter-spacing: 0.16em;
+    color: var(--faint);
+    line-height: 1.8;
+  }
+  .hud b { color: var(--cyan-soft); font-weight: 500; }
+
+  /* pain */
+  .drive-panel {
+    position: relative;
+    z-index: 3;
+    margin-top: 44px;
+    padding: 34px 38px;
+    border: 1px solid rgba(251, 113, 133, 0.34);
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(50, 12, 24, 0.5), rgba(12, 8, 16, 0.7));
+    box-shadow: 0 0 60px rgba(251, 113, 133, 0.08);
+  }
+  .drive-head { display: flex; align-items: baseline; justify-content: space-between; font-size: 28px; }
+  .drive-head span:first-child { font-weight: 600; }
+  .drive-head .red { color: var(--red); font-family: var(--mono); font-size: 24px; }
+  .drive-bar {
+    margin-top: 22px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.14);
+    overflow: hidden;
+  }
+  .drive-bar span {
+    display: block;
+    height: 100%;
+    width: 94%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #fb7185, #f43f5e 70%, #be123c);
+    box-shadow: 0 0 30px rgba(244, 63, 94, 0.5);
+  }
+  .drive-meta { margin-top: 16px; font-family: var(--mono); font-size: 18px; color: var(--faint); }
+  .mini-cards { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+  .mini {
+    padding: 22px 22px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(7, 20, 38, 0.6);
+  }
+  .mini .tag { font-family: var(--mono); font-size: 14px; letter-spacing: 0.12em; color: var(--faint); }
+  .mini strong { display: block; margin-top: 10px; font-size: 25px; font-weight: 600; }
+  .mini p { margin-top: 8px; font-size: 18px; color: var(--faint); line-height: 1.6; }
+  .callout {
+    position: relative;
+    z-index: 3;
+    margin-top: 30px;
+    font-size: 27px;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 850px;
+  }
+  .callout b { color: var(--ink); }
+  .origin-flow {
+    position: relative;
+    z-index: 3;
+    margin-top: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(7, 20, 38, 0.55);
+    font-size: 22px;
+    color: var(--muted);
+  }
+  .origin-flow .arrow { color: var(--faint); font-family: var(--mono); }
+  .origin-flow .hot { color: var(--cyan-soft); font-weight: 600; }
+
+  /* plan */
+  .plan-panel {
+    position: relative;
+    z-index: 3;
+    margin-top: 30px;
+    padding: 32px 34px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(10, 24, 42, 0.86), rgba(5, 11, 21, 0.9));
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  }
+  .msg { display: flex; gap: 14px; align-items: flex-start; }
+  .avatar {
+    width: 42px; height: 42px; flex: 0 0 auto;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: radial-gradient(circle at 50% 45%, rgba(125, 211, 252, 0.4), rgba(8, 20, 36, 0.9));
+  }
+  .avatar.agent { background: radial-gradient(circle at 50% 45%, rgba(52, 211, 153, 0.45), rgba(8, 20, 36, 0.9)); }
+  .msg .name { font-size: 18px; color: var(--faint); font-family: var(--mono); }
+  .bubble { margin-top: 7px; font-size: 24px; line-height: 1.55; color: var(--ink); }
+  .plan-list { margin: 18px 0 0 56px; display: flex; flex-direction: column; gap: 12px; }
+  .plan-item {
+    display: flex; gap: 14px; align-items: baseline;
+    padding: 15px 18px;
+    border: 1px solid rgba(125, 211, 252, 0.13);
+    border-radius: 12px;
+    background: rgba(4, 12, 24, 0.55);
+    font-size: 22px;
+    line-height: 1.5;
+  }
+  .plan-item .num { font-family: var(--mono); color: var(--cyan); font-size: 17px; }
+  .plan-item code { font-family: var(--mono); font-size: 17px; color: var(--faint); }
+  .code-box {
+    margin: 18px 0 0 56px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #030812;
+    border: 1px solid rgba(125, 211, 252, 0.12);
+    font-family: var(--mono);
+    font-size: 17px;
+    line-height: 1.8;
+    color: #93c5fd;
+    white-space: pre-wrap;
+  }
+  .plan-foot { margin: 20px 0 0 56px; display: flex; align-items: center; gap: 14px; font-size: 19px; color: var(--muted); }
+  .pill-green { padding: 7px 12px; border-radius: 999px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); color: #6ee7b7; font-family: var(--mono); font-size: 15px; }
+  .pill-dim { padding: 7px 12px; border-radius: 999px; background: rgba(148, 163, 184, 0.08); border: 1px solid var(--line); color: var(--faint); font-family: var(--mono); font-size: 15px; }
+
+  /* organizer */
+  .folder-head {
+    position: relative; z-index: 3;
+    margin-top: 34px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px 14px 0 0;
+    background: rgba(8, 20, 36, 0.72);
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--muted);
+  }
+  .folder-head b { color: var(--cyan-soft); font-weight: 500; }
+  .file-list {
+    position: relative; z-index: 3;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    overflow: hidden;
+    background: rgba(5, 13, 24, 0.72);
+  }
+  .file-row {
+    display: grid;
+    grid-template-columns: 58px 1fr 150px 92px;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 22px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+    font-size: 22px;
+  }
+  .file-row:last-child { border-bottom: 0; }
+  .file-ico {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(56, 189, 248, 0.08);
+    display: grid; place-items: center;
+    font-family: var(--mono); font-size: 12px; color: var(--cyan-soft);
+  }
+  .file-row .name { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-row .name small { display: block; margin-top: 5px; font-family: var(--mono); font-size: 14px; color: var(--faint); }
+  .cat { justify-self: end; padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(125, 211, 252, 0.2); background: rgba(56, 189, 248, 0.08); font-size: 16px; color: var(--cyan-soft); }
+  .size { justify-self: end; font-family: var(--mono); font-size: 16px; color: var(--faint); }
+  .flow {
+    position: relative; z-index: 3;
+    margin-top: 30px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(7, 20, 38, 0.6);
+    font-size: 23px;
+    color: var(--muted);
+  }
+  .flow b { color: var(--cyan-soft); font-weight: 600; }
+  .flow .arrow { color: var(--faint); font-family: var(--mono); }
+  .note-line { position: relative; z-index: 3; margin-top: 22px; font-size: 20px; color: var(--faint); line-height: 1.7; }
+  .note-line b { color: var(--muted); font-weight: 500; }
+
+  /* trust */
+  .trust-wrap { position: relative; z-index: 3; margin-top: 26px; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 28px; }
+  .checklist { display: flex; flex-direction: column; gap: 13px; }
+  .check {
+    display: flex; align-items: flex-start; gap: 15px;
+    padding: 18px 20px;
+    border: 1px solid rgba(125, 211, 252, 0.14);
+    border-radius: 14px;
+    background: rgba(7, 20, 38, 0.56);
+    font-size: 23px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .check b { color: var(--ink); font-weight: 600; }
+  .check .tick {
+    width: 26px; height: 26px; flex: 0 0 auto; margin-top: 2px;
+    border-radius: 50%;
+    background: rgba(52, 211, 153, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #6ee7b7;
+    display: grid; place-items: center;
+    font-size: 15px; font-weight: 700;
+  }
+  .eyes-box {
+    align-self: start;
+    padding: 26px 20px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.16), rgba(5, 13, 24, 0.7) 70%);
+    text-align: center;
+  }
+  .eyes { display: flex; justify-content: center; gap: 26px; margin: 12px 0 22px; }
+  .eye {
+    width: 66px; height: 25px; border-radius: 50%;
+    background: linear-gradient(180deg, #bae6fd, #38bdf8 58%, #0b4a6f);
+    box-shadow: 0 0 34px rgba(56, 189, 248, 0.55);
+    transform: rotate(8deg);
+  }
+  .eye:last-child { transform: rotate(-8deg); }
+  .eyes-box .cap { font-family: var(--mono); font-size: 14px; letter-spacing: 0.14em; color: var(--faint); line-height: 1.6; }
+  .log-box {
+    position: relative; z-index: 3;
+    margin-top: 24px;
+    padding: 20px 22px;
+    border-radius: 14px;
+    border: 1px solid rgba(125, 211, 252, 0.12);
+    background: #030812;
+    font-family: var(--mono);
+    font-size: 16px;
+    line-height: 1.9;
+    color: #7f9cba;
+  }
+  .log-box .time { color: #475569; }
+  .log-box .ok { color: #6ee7b7; }
+  .log-box .who { color: #7dd3fc; }
+  .closing { position: relative; z-index: 3; margin-top: 18px; font-size: 19px; color: var(--faint); }
+  .cta-line { position: relative; z-index: 3; margin-top: 28px; font-size: 24px; color: var(--muted); }
+  .cta-line b { color: var(--cyan-soft); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 01 cover -->
+<section class="slide active" data-slide="1">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>YISHU PULSE <small>/ 奕舒</small></div>
+    <div>LOCAL AI ENTITY</div>
+  </div>
+  <div class="eyebrow"><span class="dot"></span>AI 原生用电脑 · Windows 内测</div>
+  <h1>C盘爆满后<br />我让 AI 替我<br /><span class="grad">收拾电脑</span></h1>
+  <p class="sub">从买清理会员，到让 Claude 直接处理<b>硬件、软件、文件</b>。<br />一句话，观察、计划、执行、验证。</p>
+
+  <div class="cover-art">
+    <img class="alien" src="../../website/assets/alien.png" alt="奕舒的桌面外星人" />
+  </div>
+  <img class="card-shot" src="../../website/assets/card.png" alt="奕舒控制卡片" />
+  <div class="hud"><b>YISHU CORE v0.1</b><br />NO SCREENSHOTS / NO REMOTE CONTROL</div>
+
+  <div class="chips">
+    <span class="chip">C盘清理</span>
+    <span class="chip">下载整理</span>
+    <span class="chip">应用启动</span>
+    <span class="chip">健康评分</span>
+  </div>
+  <div class="footer"><span>不是病毒，是住在桌面里的奕舒</span><span class="wm">yishu.jccvvvip.com</span><span class="page">01 / 05</span></div>
+</section>
+
+<!-- 02 pain -->
+<section class="slide" data-slide="2">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>YISHU PULSE <small>/ 起点</small></div>
+    <div>WHY I BUILT IT</div>
+  </div>
+  <div class="eyebrow"><span class="dot"></span>一个普通用户的 C 盘</div>
+  <h1 class="small">清完两周<br /><span class="grad">又红了</span></h1>
+  <p class="sub">我买过清理软件会员。清完是舒服的，但过两周又满——<b>每次都要重新点一遍。</b></p>
+
+  <div class="drive-panel">
+    <div class="drive-head"><span>C: 系统盘</span><span class="red">剩余 3.2 GB</span></div>
+    <div class="drive-bar"><span></span></div>
+    <div class="drive-meta">总容量 237 GB · 已用 233.8 GB · 红色警告</div>
+  </div>
+  <div class="mini-cards">
+    <div class="mini"><div class="tag">SOFTWARE</div><strong>清理会员</strong><p>续费提醒比清理提醒还勤</p></div>
+    <div class="mini"><div class="tag">TEMP</div><strong>12.4 GB</strong><p>临时文件，不敢乱删</p></div>
+    <div class="mini"><div class="tag">BIG FILES</div><strong>3 个大文件</strong><p>不知道哪个还有用</p></div>
+  </div>
+  <p class="callout">问题不是不会清理，是<b>每次都要重新操作一遍</b>。<br />后来我想：为什么不让 AI 直接替我处理？</p>
+  <div class="origin-flow">
+    <span>买清理会员</span><span class="arrow">→</span><span>清完又满</span><span class="arrow">→</span><span class="hot">让 AI 直接处理</span>
+  </div>
+
+  <div class="chips"><span class="chip">C盘清理</span><span class="chip">大文件定位</span><span class="chip">临时缓存</span></div>
+  <div class="footer"><span>这是奕舒的起点，不是产品包装</span><span class="wm">yishu.jccvvvip.com</span><span class="page">02 / 05</span></div>
+</section>
+
+<!-- 03 plan -->
+<section class="slide" data-slide="3">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>YISHU PULSE <small>/ 安全边界</small></div>
+    <div>OBSERVE → PLAN → ACT</div>
+  </div>
+  <div class="eyebrow"><span class="dot"></span>先给方案，再动手</div>
+  <h1 class="small">写操作<br /><span class="grad">必须你确认</span></h1>
+  <p class="sub">只读查询自动执行，写操作停下来等你。<br />命令看得见，结果留得下。</p>
+
+  <div class="plan-panel">
+    <div class="msg">
+      <div class="avatar"></div>
+      <div><div class="name">你</div><div class="bubble">帮我看看 C 盘为什么满</div></div>
+    </div>
+    <div class="plan-list">
+      <div class="plan-item"><span class="num">01</span><span>扫描临时目录，统计可清理体积 <code>Get-ChildItem $env:TEMP</code></span></div>
+      <div class="plan-item"><span class="num">02</span><span>列出大文件 Top 10，按体积排序 <code>Sort-Object Length</code></span></div>
+      <div class="plan-item"><span class="num">03</span><span>查进程占用与 C 盘余量 <code>Get-Process</code></span></div>
+    </div>
+    <div class="code-box">只读检查，不会修改任何文件。
+C: 剩余 3.2 GB · 临时文件 12.4 GB
+最大文件：项目备份.zip 8.6 GB</div>
+    <div class="plan-foot"><span class="pill-green">只读查询 · 自动执行</span><span class="pill-dim">写操作 · 等待确认</span></div>
+  </div>
+  <div class="chips"><span class="chip">命令可见</span><span class="chip">执行结果回灌</span><span class="chip">可撤销</span></div>
+  <div class="footer"><span>不是黑盒：每一步都给你看</span><span class="wm">yishu.jccvvvip.com</span><span class="page">03 / 05</span></div>
+</section>
+
+<!-- 04 organizer -->
+<section class="slide" data-slide="4">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>YISHU PULSE <small>/ 文件</small></div>
+    <div>ORGANIZE / UNDO</div>
+  </div>
+  <div class="eyebrow"><span class="dot"></span>下载文件夹，终于有秩序</div>
+  <h1 class="small">预览 → 确认<br /><span class="grad">移动 → 可撤销</span></h1>
+  <p class="sub">按图片、文档、压缩包、安装包分类。<br />先给你看清单，确认后才移动。</p>
+
+  <div class="folder-head"><span><b>Downloads</b> / 顶层文件 4 个</span><span>扫描完成 · 等待确认</span></div>
+  <div class="file-list">
+    <div class="file-row"><div class="file-ico">ZIP</div><div class="name">项目资料.zip<small>2.1 GB · 2026-11-28</small></div><div class="cat">压缩包</div><div class="size">2.1 GB</div></div>
+    <div class="file-row"><div class="file-ico">PNG</div><div class="name">截图_2026-12-02.png<small>1.8 MB · 2026-12-02</small></div><div class="cat">图片</div><div class="size">1.8 MB</div></div>
+    <div class="file-row"><div class="file-ico">EXE</div><div class="name">安装包_setup.exe<small>86 MB · 2026-11-30</small></div><div class="cat">安装包</div><div class="size">86 MB</div></div>
+    <div class="file-row"><div class="file-ico">PDF</div><div class="name">会议记录.pdf<small>2.4 MB · 2026-12-01</small></div><div class="cat">文档</div><div class="size">2.4 MB</div></div>
+  </div>
+
+  <div class="flow"><span><b>预览</b></span><span class="arrow">→</span><span><b>确认</b></span><span class="arrow">→</span><span><b>移动</b></span><span class="arrow">→</span><span><b>可撤销</b></span></div>
+  <p class="note-line">移动到 <b>Downloads\_整理</b>，写 manifest；说「撤销整理」或托盘右键即可恢复。<br />不静默删除，不覆盖同名文件。</p>
+
+  <div class="chips"><span class="chip">manifest</span><span class="chip">一键撤销</span><span class="chip">审计日志</span></div>
+  <div class="footer"><span>整理不是赌博，是可控操作</span><span class="wm">yishu.jccvvvip.com</span><span class="page">04 / 05</span></div>
+</section>
+
+<!-- 05 trust -->
+<section class="slide" data-slide="5">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>YISHU PULSE <small>/ 信任</small></div>
+    <div>NOT A VIRUS</div>
+  </div>
+  <div class="eyebrow"><span class="dot"></span>关于「它是不是病毒」</div>
+  <h1 class="small">它不是病毒<br />是<span class="grad">奕舒的脸</span></h1>
+  <p class="sub">一个住在桌面里的本地 AI 实体。<br />会呼吸、眨眼、说话，也会退出。</p>
+
+  <div class="trust-wrap">
+    <div class="checklist">
+      <div class="check"><span class="tick">✓</span><span><b>常驻托盘，随时退出</b>；退出还原壁纸和任务栏</span></div>
+      <div class="check"><span class="tick">✓</span><span><b>不截屏</b>，GUI 操作读 Windows 无障碍文本树</span></div>
+      <div class="check"><span class="tick">✓</span><span><b>没有远程控制通道</b>，AI 走本机已登录的 Claude</span></div>
+      <div class="check"><span class="tick">✓</span><span><b>记录只在本地</b> <code>logs/</code>，你可以自己翻</span></div>
+      <div class="check"><span class="tick">✓</span><span><b>写操作先确认</b>，危险命令拦截</span></div>
+    </div>
+    <div class="eyes-box">
+      <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+      <div class="cap">YISHU CORE<br />LOCAL ENTITY<br />NO REMOTE CONTROL</div>
+    </div>
+  </div>
+
+  <div class="log-box">
+<span class="time">[12:03:11]</span> <span class="who">你</span>：帮我看看 C 盘为什么满<br />
+<span class="time">[12:03:12]</span> <span class="who">奕舒</span>：只读检查，不修改文件<br />
+<span class="time">[12:03:18]</span> <span class="ok">结果</span>：临时文件 12.4GB / 大文件 3 个
+  </div>
+  <p class="cta-line">评论区扣 <b>「内测」</b>，丹丹发你安装包和上手说明。</p>
+  <p class="closing">Windows 内测 · 未签名 · 需要本机 Claude Code CLI；介意可等公测。</p>
+
+  <div class="footer"><span>这张脸不是病毒图标，是奕舒的视觉身份</span><span class="wm">yishu.jccvvvip.com</span><span class="page">05 / 05</span></div>
+</section>
+
+<script>
+  const slide = new URLSearchParams(location.search).get('slide') || '1';
+  document.querySelectorAll('.slide').forEach((el) => {
+    el.classList.toggle('active', el.dataset.slide === slide);
+  });
+</script>
+</body>
+</html>

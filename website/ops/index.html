@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>YishuPulse OPS · 内测运营台</title>
+  <style>
+    :root {
+      --bg: #040a16;
+      --panel: rgba(8, 20, 36, 0.78);
+      --line: rgba(125, 211, 252, 0.16);
+      --ink: #e8f4ff;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --cyan: #38bdf8;
+      --cyan-soft: #7dd3fc;
+      --teal: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --sans: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 80% 0%, rgba(56, 189, 248, 0.12), transparent 65%),
+        radial-gradient(700px 500px at 10% 100%, rgba(52, 211, 153, 0.06), transparent 65%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+    a { color: var(--cyan-soft); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 34px 24px 70px; }
+    header.top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 18px; padding-bottom: 22px; border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 0.04em; }
+    .brand .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--teal); box-shadow: 0 0 14px var(--teal);
+    }
+    .brand small { color: var(--faint); font-weight: 400; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 999px;
+      border: 1px solid var(--line); background: rgba(5, 13, 24, 0.7);
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+    }
+    .pill.ok { color: var(--teal); border-color: rgba(52, 211, 153, 0.3); }
+    .pill.bad { color: var(--red); border-color: rgba(251, 113, 133, 0.3); }
+    .grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 18px; margin-top: 18px; }
+    .grid.two { grid-template-columns: 1fr 1fr; }
+    .panel {
+      border: 1px solid var(--line); border-radius: 18px;
+      background: var(--panel); padding: 22px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+    }
+    .panel h2 {
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      letter-spacing: 0.14em; font-family: var(--mono); margin-bottom: 18px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 22px; }
+    .stat span { display: block; font-size: 11px; color: var(--faint); margin-bottom: 6px; }
+    .stat b { font-size: 18px; font-weight: 600; color: var(--ink); word-break: break-all; }
+    .stat b.good { color: var(--teal); }
+    .stat b.bad { color: var(--red); }
+    .big { font-family: var(--mono); font-size: 38px; letter-spacing: -0.03em; }
+    .big span { color: var(--cyan-soft); }
+    .bar { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.12); overflow: hidden; margin-top: 14px; }
+    .bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--teal)); transition: width 0.25s ease; }
+    .bar i.warn { background: linear-gradient(90deg, var(--amber), #f97316); }
+    .bar i.bad { background: linear-gradient(90deg, var(--red), #e11d48); }
+    .hint { margin-top: 10px; font-size: 12px; color: var(--faint); line-height: 1.6; }
+    .code-list { display: flex; flex-direction: column; gap: 10px; }
+    .code-row {
+      display: grid; grid-template-columns: 1.2fr 1fr auto auto; gap: 14px; align-items: center;
+      padding: 14px 16px; border: 1px solid rgba(125, 211, 252, 0.11); border-radius: 12px;
+      background: rgba(4, 12, 24, 0.55);
+    }
+    .code-row code { font-family: var(--mono); font-size: 14px; color: var(--cyan-soft); word-break: break-all; }
+    .code-meta { display: flex; flex-direction: column; gap: 7px; }
+    .code-meta .line { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--faint); font-family: var(--mono); }
+    .code-meta .bar { height: 6px; margin: 0; }
+    button {
+      cursor: pointer; font-family: inherit; font-size: 12px;
+      border-radius: 8px; padding: 8px 12px;
+      border: 1px solid rgba(125, 211, 252, 0.2);
+      background: rgba(56, 189, 248, 0.08); color: var(--cyan-soft);
+    }
+    button:hover { background: rgba(56, 189, 248, 0.15); }
+    button:disabled { opacity: 0.45; cursor: wait; }
+    button.danger { color: var(--red); border-color: rgba(251, 113, 133, 0.22); background: rgba(251, 113, 133, 0.07); }
+    button.primary { color: #04111f; background: var(--cyan-soft); border-color: var(--cyan-soft); font-weight: 700; }
+    .empty { padding: 18px; color: var(--faint); font-size: 13px; border: 1px dashed var(--line); border-radius: 12px; }
+    textarea {
+      width: 100%; min-height: 110px; resize: vertical;
+      padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+      background: rgba(3, 9, 18, 0.75); color: var(--ink);
+      font-family: var(--mono); font-size: 13px; line-height: 1.7; outline: none;
+    }
+    textarea:focus { border-color: rgba(56, 189, 248, 0.5); }
+    .add-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+    .links { display: flex; flex-direction: column; gap: 10px; }
+    .link-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(125, 211, 252, 0.1);
+      background: rgba(4, 12, 24, 0.45); font-size: 13px; color: var(--muted);
+    }
+    .link-row a { font-size: 13px; }
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+      opacity: 0; pointer-events: none; transition: all 0.25s ease;
+      padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line);
+      background: rgba(5, 13, 24, 0.94); color: var(--ink); font-size: 13px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4); z-index: 10; max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { color: var(--red); border-color: rgba(251, 113, 133, 0.35); }
+    .toast.ok { color: var(--teal); border-color: rgba(52, 211, 153, 0.35); }
+    @media (max-width: 860px) {
+      .grid, .grid.two { grid-template-columns: 1fr; }
+      .code-row { grid-template-columns: 1fr auto auto; }
+      .code-row code { grid-column: 1 / -1; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        YishuPulse OPS
+        <small>/ 内测运营台</small>
+      </div>
+      <div class="pill" id="statusPill">连接中…</div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>GATEWAY / 网关状态</h2>
+        <div class="stats">
+          <div class="stat"><span>上游</span><b id="upstream">—</b></div>
+          <div class="stat"><span>模型</span><b id="model">—</b></div>
+          <div class="stat"><span>单次上限</span><b id="maxTokens">—</b></div>
+          <div class="stat"><span>日期</span><b id="date">—</b></div>
+          <div class="stat"><span>额度重置</span><b id="resetAt">—</b></div>
+          <div class="stat"><span>码文件</span><b id="codesFile">服务端</b></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>USAGE / 今日全局</h2>
+        <div class="big"><span id="totalUsed">0</span> / <span id="globalLimit">—</span></div>
+        <div class="bar"><i id="globalBar"></i></div>
+        <p class="hint">只统计网关请求；官网浏览/下载看 Umami。</p>
+      </section>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr;">
+      <section class="panel">
+        <h2>INVITE CODES / 内测码 <span id="codeCount" style="color:var(--faint);font-weight:400"></span></h2>
+        <div class="code-list" id="codeList"></div>
+        <p class="hint">禁用后立即失效：已发出的 token 也会被网关拒绝；不会影响官网页面。</p>
+      </section>
+    </div>
+
+    <div class="grid two">
+      <section class="panel">
+        <h2>ADD / 新增内测码</h2>
+        <textarea id="newCodes" placeholder="一行一个，或逗号分隔&#10;例如：YISHU-abc123, YISHU-def456"></textarea>
+        <div class="add-row">
+          <button class="primary" id="addBtn">添加内测码</button>
+          <span class="hint" style="margin:0">格式：字母/数字，6~64 位，可含 - _</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>ASSETS / 快捷入口</h2>
+        <div class="links">
+          <div class="link-row"><span>官网</span><a href="https://yishu.jccvvvip.com/" target="_blank" rel="noreferrer">yishu.jccvvvip.com ↗</a></div>
+          <div class="link-row"><span>下载包</span><a href="https://yishu.jccvvvip.com/downloads/YishuPulse_0.1.0_x64_en-US.msi" target="_blank" rel="noreferrer">MSI · 2.4 MB ↗</a></div>
+          <div class="link-row"><span>Umami</span><a href="https://analytics.jccvvvip.com/websites/aa63dc99-7d06-4d11-9a84-c12346678980" target="_blank" rel="noreferrer">看下载/访问 ↗</a></div>
+          <div class="link-row"><span>小红书图 1-5</span><a href="https://yishu.jccvvvip.com/xhs/xhs-1.png" target="_blank" rel="noreferrer">打开 xhs-1.png ↗</a></div>
+          <div class="link-row"><span>图片打包</span><a href="https://yishu.jccvvvip.com/xhs/yishu-xhs-images.zip" target="_blank" rel="noreferrer">yishu-xhs-images.zip ↗</a></div>
+          <div class="link-row"><span>小红书文案</span><code style="font-family:var(--mono);font-size:11px;color:var(--faint);word-break:break-all">C:\Users\Administrator\YishuPulse\docs\xiaohongshu-launch.md</code></div>
+        </div>
+        <p class="hint">下载事件名：<code>download-msi</code>；首屏 <code>hero-download</code>；导航 <code>nav-download</code>。</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const codeList = $('codeList');
+      const toast = $('toast');
+      let toastTimer = 0;
+
+      function showToast(message, kind = '') {
+        toast.textContent = message;
+        toast.className = `toast show ${kind}`;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toast.className = 'toast';
+        }, 2600);
+      }
+
+      function setPill(text, kind = '') {
+        const pill = $('statusPill');
+        pill.textContent = text;
+        pill.className = `pill ${kind}`;
+      }
+
+      async function api(path, options = {}) {
+        const response = await fetch(path, {
+          ...options,
+          headers: {
+            'content-type': 'application/json',
+            ...(options.headers || {}),
+          },
+        });
+        if (response.status === 401) {
+          throw new Error('未登录或会话已过期，请刷新页面重新输入用户名密码');
+        }
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data?.error?.message || `请求失败（${response.status}）`);
+        }
+        return data;
+      }
+
+      function formatReset(ts) {
+        if (!ts) return '—';
+        return new Date(ts * 1000).toLocaleString('zh-CN', { hour12: false });
+      }
+
+      function usageClass(used, limit) {
+        if (limit <= 0) return '';
+        const ratio = used / limit;
+        if (ratio >= 0.9) return 'bad';
+        if (ratio >= 0.7) return 'warn';
+        return '';
+      }
+
+      function renderCodes(codes, limit) {
+        codeList.replaceChildren();
+        $('codeCount').textContent = `（${codes.length} 个）`;
+        if (!codes.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = '暂无内测码，先在右侧添加。';
+          codeList.appendChild(empty);
+          return;
+        }
+        for (const item of codes) {
+          const row = document.createElement('div');
+          row.className = 'code-row';
+
+          const code = document.createElement('code');
+          code.textContent = item.code;
+          row.appendChild(code);
+
+          const meta = document.createElement('div');
+          meta.className = 'code-meta';
+          const line = document.createElement('div');
+          line.className = 'line';
+          const used = document.createElement('span');
+          used.textContent = `今日 ${item.used} / ${limit}`;
+          const remaining = document.createElement('span');
+          remaining.textContent = `剩 ${item.remaining}`;
+          line.append(used, remaining);
+          const bar = document.createElement('div');
+          bar.className = 'bar';
+          const fill = document.createElement('i');
+          const ratio = limit > 0 ? Math.min(100, (item.used / limit) * 100) : 0;
+          fill.style.width = `${ratio}%`;
+          fill.className = usageClass(item.used, limit);
+          bar.appendChild(fill);
+          meta.append(line, bar);
+          row.appendChild(meta);
+
+          const copy = document.createElement('button');
+          copy.textContent = '复制';
+          copy.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(item.code);
+              showToast('已复制内测码', 'ok');
+            } catch {
+              showToast('复制失败，请手动选中', 'error');
+            }
+          });
+          row.appendChild(copy);
+
+          const remove = document.createElement('button');
+          remove.className = 'danger';
+          remove.textContent = '禁用';
+          remove.addEventListener('click', async () => {
+            if (!window.confirm(`禁用 ${item.code}？已发出的 token 会立即失效。`)) return;
+            remove.disabled = true;
+            try {
+              await api('/ai/ops/codes/remove', {
+                method: 'POST',
+                body: JSON.stringify({ code: item.code }),
+              });
+              showToast('已禁用内测码', 'ok');
+              await load();
+            } catch (err) {
+              showToast(String(err.message || err), 'error');
+              remove.disabled = false;
+            }
+          });
+          row.appendChild(remove);
+
+          codeList.appendChild(row);
+        }
+      }
+
+      function render(status) {
+        $('upstream').textContent = status.upstream_configured ? '已配置' : '未配置';
+        $('upstream').className = status.upstream_configured ? 'good' : 'bad';
+        $('model').textContent = status.model || '—';
+        $('maxTokens').textContent = String(status.max_tokens || '—');
+        $('date').textContent = status.date || '—';
+        $('resetAt').textContent = formatReset(status.reset_at);
+        $('totalUsed').textContent = String(status.total_used || 0);
+        $('globalLimit').textContent = String(status.global_daily_limit || '—');
+        const ratio = status.global_daily_limit
+          ? Math.min(100, (status.total_used / status.global_daily_limit) * 100)
+          : 0;
+        const bar = $('globalBar');
+        bar.style.width = `${ratio}%`;
+        bar.className = usageClass(status.total_used, status.global_daily_limit);
+        renderCodes(status.invite_codes || [], status.daily_limit || 0);
+      }
+
+      async function load() {
+        setPill('连接中…');
+        try {
+          const status = await api('/ai/ops/status');
+          render(status);
+          setPill(status.upstream_configured ? '网关正常' : '上游未配置', status.upstream_configured ? 'ok' : 'bad');
+        } catch (err) {
+          setPill('连接失败', 'bad');
+          codeList.replaceChildren();
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = String(err.message || err);
+          codeList.appendChild(empty);
+          showToast(String(err.message || err), 'error');
+        }
+      }
+
+      $('addBtn').addEventListener('click', async () => {
+        const raw = $('newCodes').value.trim();
+        if (!raw) {
+          showToast('先输入内测码', 'error');
+          return;
+        }
+        const codes = raw.split(/[\s,，]+/).map((s) => s.trim()).filter(Boolean);
+        const button = $('addBtn');
+        button.disabled = true;
+        try {
+          await api('/ai/ops/codes/add', {
+            method: 'POST',
+            body: JSON.stringify({ codes }),
+          });
+          $('newCodes').value = '';
+          showToast('已添加内测码', 'ok');
+          await load();
+        } catch (err) {
+          showToast(String(err.message || err), 'error');
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      void load();
+    })();
+  </script>
+</body>
+</html>

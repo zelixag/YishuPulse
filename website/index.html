@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YishuPulse · 住在桌面里的 AI 伙伴</title>
+  <script>document.documentElement.classList.add('js');</script>
+  <meta name="description" content="YishuPulse 把电脑变成一层意图：说一句话，奕舒观察、计划、执行，再向你确认。会呼吸的桌面、AI 操作、健康监控与本地记录。Windows 内测中。" />
+  <meta name="theme-color" content="#040a16" />
+  <script defer src="https://analytics.jccvvvip.com/umami" data-website-id="aa63dc99-7d06-4d11-9a84-c12346678980"></script>
+  <meta property="og:title" content="YishuPulse · 住在桌面里的 AI 伙伴" />
+  <meta property="og:description" content="说一句意图，奕舒观察、计划、执行，再向你确认。Windows 桌面 AI 伙伴，内测中。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://yishu.jccvvvip.com/assets/alien.png" />
+  <meta property="og:url" content="https://yishu.jccvvvip.com/" />
+  <link rel="canonical" href="https://yishu.jccvvvip.com/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23040a16'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%2338bdf8' stroke-opacity='.35'/%3E%3Cellipse cx='23' cy='31' rx='7' ry='10' fill='%237dd3fc' transform='rotate(-12 23 31)'/%3E%3Cellipse cx='41' cy='31' rx='7' ry='10' fill='%237dd3fc' transform='rotate(12 41 31)'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #040a16;
+      --bg-soft: #071426;
+      --ink: #e8f4ff;
+      --muted: #94a3b8;
+      --faint: #64748b;
+      --cyan: #38bdf8;
+      --cyan-soft: #7dd3fc;
+      --teal: #34d399;
+      --amber: #fbbf24;
+      --line: rgba(148, 163, 184, 0.14);
+      --line-strong: rgba(125, 211, 252, 0.2);
+      --panel: rgba(9, 18, 32, 0.66);
+      --panel-2: rgba(6, 13, 24, 0.82);
+      --serif: "Noto Serif SC", "Songti SC", "SimSun", "Microsoft YaHei UI", serif;
+      --sans: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(900px 620px at 16% -6%, rgba(56, 189, 248, 0.16), transparent 62%),
+        radial-gradient(760px 520px at 88% 8%, rgba(52, 211, 153, 0.07), transparent 60%),
+        radial-gradient(1100px 760px at 50% 108%, rgba(29, 78, 216, 0.15), transparent 66%),
+        #040a16;
+    }
+
+    .stars {
+      position: fixed;
+      inset: -20%;
+      z-index: -2;
+      pointer-events: none;
+      opacity: 0.55;
+      background-image:
+        radial-gradient(1px 1px at 18% 24%, rgba(255,255,255,.45), transparent 60%),
+        radial-gradient(1px 1px at 72% 16%, rgba(255,255,255,.35), transparent 60%),
+        radial-gradient(1.4px 1.4px at 44% 68%, rgba(125,211,252,.45), transparent 60%),
+        radial-gradient(1px 1px at 86% 54%, rgba(255,255,255,.3), transparent 60%),
+        radial-gradient(1px 1px at 8% 82%, rgba(255,255,255,.28), transparent 60%),
+        radial-gradient(1.2px 1.2px at 62% 88%, rgba(148,163,184,.35), transparent 60%);
+      background-size: 520px 520px, 640px 640px, 760px 760px, 580px 580px, 700px 700px, 820px 820px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    ::selection { background: rgba(56, 189, 248, 0.3); color: #fff; }
+
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(4, 10, 22, 0.58);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      height: 68px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 16px var(--cyan), 0 0 34px rgba(56, 189, 248, 0.5);
+      animation: pulse 4.2s ease-in-out infinite;
+    }
+
+    .brand small {
+      color: var(--faint);
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      margin-left: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .nav-links a { transition: color 0.2s ease; }
+    .nav-links a:hover { color: var(--ink); }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--cyan-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.07);
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-cta:hover {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(125, 211, 252, 0.55);
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.12);
+    }
+
+    .nav-cta .arrow { color: var(--cyan); }
+
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 156px 24px 76px;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      align-items: center;
+      gap: 64px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 12px;
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      background: rgba(56, 189, 248, 0.055);
+      border-radius: 999px;
+      color: var(--cyan-soft);
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 10px var(--teal);
+    }
+
+    h1 {
+      margin: 24px 0 20px;
+      font-size: clamp(40px, 5.2vw, 70px);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      font-weight: 600;
+    }
+
+    h1 .grad {
+      background: linear-gradient(104deg, #bae6fd 0%, #38bdf8 48%, #34d399 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lede {
+      max-width: 570px;
+      color: var(--muted);
+      font-size: 16.5px;
+      line-height: 1.85;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      color: #03101c;
+      background: linear-gradient(120deg, #7dd3fc, #38bdf8 58%, #22d3ee);
+      box-shadow: 0 12px 36px rgba(56, 189, 248, 0.22), 0 0 0 1px rgba(186, 230, 253, 0.18) inset;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { box-shadow: 0 18px 46px rgba(56, 189, 248, 0.3); }
+
+    .btn-ghost {
+      color: var(--ink);
+      border-color: rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(125, 211, 252, 0.35);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    .trust-row span { display: inline-flex; align-items: center; gap: 8px; }
+
+    .trust-row span::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 18px;
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .hero-note .dot {
+      width: 5px;
+      height: 5px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px var(--teal);
+    }
+
+    .hero-visual {
+      position: relative;
+      min-height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-halo {
+      position: absolute;
+      width: 130%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0.06) 38%, transparent 66%);
+      filter: blur(18px);
+      animation: breathe 6.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .desktop {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 4 / 3;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(125, 211, 252, 0.18);
+      background: #02050b;
+      box-shadow:
+        0 40px 100px rgba(0, 0, 0, 0.62),
+        0 0 80px rgba(56, 189, 248, 0.08),
+        0 0 0 1px rgba(56, 189, 248, 0.04) inset;
+    }
+
+    .desktop img.alien {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.01);
+    }
+
+    .desktop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(2, 5, 11, 0) 42%, rgba(2, 5, 11, 0.78) 100%);
+      pointer-events: none;
+    }
+
+    .card-shot {
+      position: absolute;
+      right: -4%;
+      bottom: -7%;
+      width: 62%;
+      border-radius: 14px;
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.68);
+      z-index: 2;
+    }
+
+    .float-chip {
+      position: absolute;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(125, 211, 252, 0.2);
+      background: rgba(4, 12, 24, 0.72);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-family: var(--mono);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    .float-chip b { color: var(--cyan-soft); font-weight: 500; }
+
+    .float-chip .mini-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px var(--teal);
+    }
+
+    .chip-score { left: -5%; top: 12%; }
+    .chip-hotkey { right: 2%; top: 5%; }
+    .chip-uia { left: -3%; bottom: 16%; }
+
+    .section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 92px 24px;
+    }
+
+    .section-head { max-width: 700px; margin-bottom: 46px; }
+
+    .kicker {
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 14px 0 16px;
+      font-size: clamp(28px, 3.4vw, 44px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 15.5px;
+      line-height: 1.85;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      padding: 26px 24px;
+      border-radius: 17px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(13, 25, 44, 0.68), rgba(6, 13, 24, 0.72));
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.38), transparent);
+      opacity: 0.55;
+    }
+
+    .icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      color: var(--cyan-soft);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      margin-bottom: 18px;
+    }
+
+    .icon svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+    .panel h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
+    .panel p { color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+
+    .panel .meta {
+      margin-top: 16px;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .panel-wide {
+      grid-column: span 2;
+      background:
+        radial-gradient(520px 200px at 100% 0%, rgba(56, 189, 248, 0.1), transparent 70%),
+        linear-gradient(180deg, rgba(13, 25, 44, 0.7), rgba(6, 13, 24, 0.78));
+    }
+
+    .demo-strip {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(2, 7, 15, 0.62);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.9;
+      color: var(--muted);
+      overflow-x: auto;
+    }
+
+    .demo-strip .prompt { color: var(--cyan-soft); }
+    .demo-strip .answer { color: var(--ink); }
+    .demo-strip .dim { color: var(--faint); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .step {
+      padding: 22px 20px;
+      border-radius: 15px;
+      border: 1px solid var(--line);
+      background: rgba(7, 15, 28, 0.55);
+      position: relative;
+    }
+
+    .step .num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+    }
+
+    .step h3 { font-size: 15px; margin-bottom: 8px; }
+    .step p { color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+    .trust-panel {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .trust-copy {
+      padding: 8px 0;
+    }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .checklist li {
+      display: flex;
+      gap: 11px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .checklist li::before {
+      content: "✓";
+      flex: 0 0 auto;
+      width: 19px;
+      height: 19px;
+      margin-top: 1px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      background: rgba(52, 211, 153, 0.08);
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .checklist li b { color: var(--ink); font-weight: 500; }
+
+    .log-card {
+      border-radius: 16px;
+      border: 1px solid var(--line-strong);
+      background: rgba(3, 8, 16, 0.8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 340px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+    }
+
+    .log-head .local {
+      color: var(--teal);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      background: rgba(52, 211, 153, 0.07);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9px;
+    }
+
+    .log-body {
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 2;
+      color: var(--muted);
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .log-body .time { color: var(--faint); }
+    .log-body .you { color: var(--cyan-soft); }
+    .log-body .act { color: var(--teal); }
+    .log-body .res { color: var(--ink); }
+
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .audience {
+      padding: 26px 24px;
+      border-radius: 17px;
+      border: 1px solid var(--line);
+      background: rgba(7, 15, 28, 0.5);
+    }
+
+    .audience .tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+
+    .audience h3 { font-size: 16px; margin-bottom: 8px; }
+    .audience p { color: var(--muted); font-size: 13.5px; }
+
+    .vision {
+      position: relative;
+      text-align: center;
+      padding: 120px 24px;
+      overflow: hidden;
+    }
+
+    .vision::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 720px;
+      height: 420px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse, rgba(56, 189, 248, 0.12), transparent 66%);
+      filter: blur(20px);
+      pointer-events: none;
+    }
+
+    .vision .eyes {
+      display: flex;
+      justify-content: center;
+      gap: 38px;
+      margin-bottom: 34px;
+      opacity: 0.8;
+    }
+
+    .vision .eye {
+      --eye-rotation: 8deg;
+      width: 48px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #bae6fd, #38bdf8 58%, #0b4a6f);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+      transform: rotate(var(--eye-rotation));
+      animation: blink 7s ease-in-out infinite;
+    }
+
+    .vision .eye:last-child { --eye-rotation: -8deg; animation-delay: 0.12s; }
+
+    .vision blockquote {
+      position: relative;
+      max-width: 820px;
+      margin: 0 auto;
+      font-family: var(--serif);
+      font-size: clamp(24px, 3.2vw, 38px);
+      line-height: 1.55;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .vision blockquote em {
+      font-style: normal;
+      color: var(--cyan-soft);
+    }
+
+    .vision .attribution {
+      margin-top: 22px;
+      color: var(--faint);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+    }
+
+    .origin-section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px 24px 44px;
+    }
+
+    .origin-card {
+      padding: 26px 30px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(7, 20, 38, 0.45);
+    }
+
+    .origin-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+
+    .origin-card p {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.9;
+    }
+
+    .origin-sign {
+      margin-top: 12px;
+      color: var(--faint);
+      font-size: 11px;
+      text-align: right;
+    }
+
+    .visual-caption {
+      position: absolute;
+      left: 4%;
+      top: -24px;
+      z-index: 3;
+      display: flex;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      color: var(--faint);
+    }
+
+    .visual-caption span::before {
+      content: "· ";
+      color: var(--cyan);
+    }
+
+    .cta-kicker {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+
+    .dl-notes {
+      margin-top: 18px;
+      max-width: 580px;
+    }
+
+    .dl-notes summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--cyan-soft);
+    }
+
+    .dl-notes ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .dl-notes li { margin-bottom: 6px; }
+
+    .dl-notes b { color: var(--muted); font-weight: 500; }
+
+    .hash {
+      font-family: var(--mono);
+      font-size: 10px;
+      word-break: break-all;
+      color: var(--faint);
+    }
+
+    .cta-section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 24px 96px;
+    }
+
+    .cta-panel {
+      position: relative;
+      overflow: hidden;
+      padding: 56px 48px;
+      border-radius: 24px;
+      border: 1px solid rgba(125, 211, 252, 0.2);
+      background:
+        radial-gradient(600px 280px at 12% 0%, rgba(56, 189, 248, 0.13), transparent 64%),
+        radial-gradient(420px 240px at 92% 100%, rgba(52, 211, 153, 0.08), transparent 64%),
+        linear-gradient(180deg, rgba(12, 24, 43, 0.86), rgba(5, 11, 21, 0.9));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .cta-panel h2 { margin: 0 0 10px; font-size: clamp(26px, 3vw, 38px); }
+    .cta-panel p { color: var(--muted); font-size: 14px; max-width: 520px; }
+    .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; flex: 0 0 auto; }
+    .cta-note { margin-top: 12px; font-size: 11px; color: var(--faint); }
+
+    .redeem-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      max-width: 520px;
+    }
+
+    .redeem-label {
+      margin-bottom: 9px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--faint);
+    }
+
+    .redeem-row { display: flex; gap: 8px; }
+
+    .redeem-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: rgba(4, 12, 24, 0.7);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .redeem-row input:focus { border-color: rgba(56, 189, 248, 0.55); }
+
+    .redeem-row button {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan-soft);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .redeem-row button:disabled { opacity: 0.5; cursor: wait; }
+
+    .redeem-result {
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--faint);
+    }
+
+    .redeem-result.ok { color: var(--teal); }
+    .redeem-result.error { color: #fb7185; }
+
+    .redeem-help {
+      margin-top: 6px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--faint);
+    }
+
+    .footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(3, 8, 16, 0.56);
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 30px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      color: var(--faint);
+      font-size: 12px;
+    }
+
+    .footer-brand { display: flex; align-items: center; gap: 9px; color: var(--muted); }
+    .footer-brand .brand-dot { width: 7px; height: 7px; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--cyan-soft); }
+
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .js .reveal.in { opacity: 1; transform: translateY(0); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.75; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.94); opacity: 0.55; }
+      42% { transform: scale(1.06); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 0.9; }
+      100% { transform: scale(0.94); opacity: 0.55; }
+    }
+
+    @keyframes blink {
+      0%, 42%, 46%, 100% { transform: rotate(var(--eye-rotation)) scaleY(1); }
+      44% { transform: rotate(var(--eye-rotation)) scaleY(0.12); }
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 132px; }
+      .hero-visual { order: 2; min-height: 460px; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .audience-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .trust-panel { grid-template-columns: 1fr; }
+      .cta-panel { flex-direction: column; align-items: flex-start; padding: 40px 30px; }
+      .panel-wide { grid-column: span 2; }
+    }
+
+    @media (max-width: 700px) {
+      .nav-links { display: none; }
+      .nav { height: 62px; }
+      .hero { padding-top: 112px; }
+      h1 { font-size: clamp(36px, 10vw, 54px); }
+      .lede { font-size: 15px; }
+      .section { padding: 64px 20px; }
+      .grid-4, .steps { grid-template-columns: 1fr; }
+      .panel-wide { grid-column: auto; }
+      .desktop { max-width: 100%; }
+      .card-shot { width: 58%; right: 0; bottom: -5%; }
+      .float-chip, .visual-caption { display: none; }
+      .vision { padding: 84px 20px; }
+      .origin-section { padding: 10px 20px 36px; }
+      .origin-card { padding: 22px 22px; }
+      .cta-section { padding: 10px 20px 70px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .brand-dot, .hero-halo, .vision .eye { animation: none; }
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+      .btn:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="#top" aria-label="YishuPulse 首页">
+        <span class="brand-dot" aria-hidden="true"></span>
+        YishuPulse <small>奕舒</small>
+      </a>
+      <div class="nav-links">
+        <a href="#why">为什么</a>
+        <a href="#abilities">能做什么</a>
+        <a href="#how">怎么工作</a>
+        <a href="#trust">边界</a>
+      </div>
+      <a class="nav-cta" href="#beta" data-umami-event="nav-download">下载内测 <span class="arrow">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span> Windows · 内测中</div>
+        <h1>把电脑，变成<br /><span class="grad">会呼吸的奕舒</span></h1>
+        <p class="lede">
+          用 AI 原生地使用电脑：说一句意图，奕舒观察、计划、执行、验证。<br />
+          硬件、软件、文件都由它处理，写操作先让你确认。<br />
+          它是住在桌面里的伙伴，也是这台电脑的意图层。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#beta" data-umami-event="hero-download">下载内测包 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#abilities">看看它能做什么</a>
+        </div>
+        <div class="trust-row" aria-label="产品原则">
+          <span>数据留在本地</span>
+          <span>写操作先确认</span>
+          <span>可撤销</span>
+          <span>有执行记录</span>
+          <span>不截图</span>
+        </div>
+        <p class="hero-note"><span class="dot" aria-hidden="true"></span>它不是病毒，是住在桌面里的奕舒。常驻托盘，可随时退出。</p>
+      </div>
+
+      <div class="hero-visual" aria-label="YishuPulse 桌面与卡片预览">
+        <div class="hero-halo" aria-hidden="true"></div>
+        <div class="desktop">
+          <img class="alien" src="assets/alien.png" alt="奕舒的黑色外星人剪影与发光杏仁眼" />
+        </div>
+        <img class="card-shot" src="assets/card.png" alt="YishuPulse 控制卡片：状态、指标、代谢与对话" />
+        <div class="float-chip chip-score"><span class="mini-dot" aria-hidden="true"></span>身体评分 <b>100/100</b></div>
+        <div class="float-chip chip-hotkey"><b>Alt+Shift+Y</b> 唤起</div>
+        <div class="float-chip chip-uia"><span class="mini-dot" aria-hidden="true"></span>UIA 文本观察</div>
+        <div class="visual-caption" aria-hidden="true">
+          <span>YISHU CORE v0.1</span>
+          <span>LOCAL ENTITY</span>
+          <span>NO REMOTE CONTROL</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="why">
+      <div class="section-head">
+        <div class="kicker">01 / 意图层</div>
+        <h2>它不是启动器，<br />是电脑的意图层。</h2>
+        <p>
+          应用、窗口、地址栏只是实现细节。硬件状态、软件操作、文件整理，都交给 AI 直接用意图处理；
+          GUI 退到创作与例外。奕舒负责观察、计划、执行和验证。
+        </p>
+      </div>
+      <div class="grid-3">
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 15c2.4-4.6 5.2-6.6 8-6.6s5.6 2 8 6.6"/><path d="M7 18c2.2-3.8 4.6-5.4 5-5.4s2.8 1.6 5 5.4"/><path d="M12 3v3"/></svg>
+          </div>
+          <h3>会呼吸的存在感</h3>
+          <p>桌面壁纸里的外星人，会呼吸、眨眼、思考、说话；CPU、内存、GPU 和健康评分实时联动。</p>
+          <div class="meta">90ms breath · idle / thinking / speaking</div>
+        </article>
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/><path d="M5 6v12"/></svg>
+          </div>
+          <h3>一句话就动手</h3>
+          <p>打开应用与网页版、Bing 搜索、整理下载、清理、任务栏；高频动作走毫秒级快路径。</p>
+          <div class="meta">deterministic first · agent when needed</div>
+        </article>
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h3>做之前让你看见</h3>
+          <p>复杂任务先出方案，命令可见；只读查询自动执行，写操作等你确认；整理可撤销。</p>
+          <div class="meta">preview · confirm · undo · audit</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section reveal" id="abilities">
+      <div class="section-head">
+        <div class="kicker">02 / 能力</div>
+        <h2>现在就能做的事</h2>
+        <p>不是演示视频里的未来，是今天已经能在 Windows 上跑起来的能力。</p>
+      </div>
+      <div class="grid-4">
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+          </div>
+          <h3>打开应用与网页</h3>
+          <p>内置应用画像与网页版兜底；本机有应用索引时优先匹配本地应用，没装的自动打开网页版。</p>
+          <div class="meta">local index + web fallback</div>
+        </article>
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+          </div>
+          <h3>Bing 搜索</h3>
+          <p>说「搜索巴菲特」，直接打开 Bing；不经过模型、不等待、不花推理 token。</p>
+          <div class="meta">fast path · no model call</div>
+        </article>
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2"/></svg>
+          </div>
+          <h3>整理下载文件夹</h3>
+          <p>按图片/文档/压缩包等分类，执行前预览，移动到 _整理；写 manifest，可一键撤销。</p>
+          <div class="meta">preview · manifest · undo</div>
+        </article>
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+          </div>
+          <h3>身体评分</h3>
+          <p>每 10 秒采样 CPU/内存/GPU/C盘，每 5 分钟看临时目录；0~100 分和中文建议。</p>
+          <div class="meta">10s telemetry · health score</div>
+        </article>
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M6 19v2M18 19v2"/></svg>
+          </div>
+          <h3>任务栏与桌面</h3>
+          <p>隐藏 / 显示任务栏、桌面图标，退出与启动自动恢复，快捷键兜底。</p>
+          <div class="meta">Alt+Shift+T · auto restore</div>
+        </article>
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8 13h8M8 16h6"/></svg>
+          </div>
+          <h3>UIA 文本操作</h3>
+          <p>读窗口控件树，按控件名点击/输入；不截图、不烧视觉 token，比坐标硬点更稳。</p>
+          <div class="meta">accessibility tree · no screenshots</div>
+        </article>
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/><circle cx="19" cy="18" r="1"/></svg>
+          </div>
+          <h3>对话与执行记录</h3>
+          <p>你说了什么、奕舒回了什么、执行了什么、结果如何，都写进本地 logs/chat.log。</p>
+          <div class="meta">local · readable · rotating</div>
+        </article>
+        <article class="panel">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3c3 2.6 5 5.7 5 9a5 5 0 0 1-10 0c0-3.3 2-6.4 5-9z"/><path d="M12 12v7"/></svg>
+          </div>
+          <h3>清理与代谢</h3>
+          <p>C 盘不是黑盒：你离开键盘时，奕舒在后台低优先级把目录占用和最近写入记成地图；提问时 AI 直接用地图指出增长来源，再弹 P0/P1/P2 清单。WSL/Docker、还原点等大额占用会置顶给具体处理步骤；可搬的用户数据和开发缓存可在「搬到 D 盘」窗口勾选，复制校验后才搬、原路径保留 junction，系统下载/桌面等默认路径也会自动指到 D 盘；C 盘再出现 ≥100MB 新文件时还会弹卡片提醒。系统级项只给建议。</p>
+          <div class="meta">idle disk map · migrate to D · advice · quarantine · undo</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section reveal" id="how">
+      <div class="section-head">
+        <div class="kicker">03 / 循环</div>
+        <h2>它怎么工作</h2>
+        <p>像呼吸一样循环：观察、计划、行动、记录。不是一键黑盒。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">STEP 01</div>
+          <h3>你说</h3>
+          <p>自然语言，不用记命令。能确定的动作直接走快路径。</p>
+        </div>
+        <div class="step">
+          <div class="num">STEP 02</div>
+          <h3>它看</h3>
+          <p>窗口/UIA 控件树、进程、磁盘与健康指标——先看清再动手。</p>
+        </div>
+        <div class="step">
+          <div class="num">STEP 03</div>
+          <h3>它做</h3>
+          <p>只读查询自动执行；关闭、清理、输入等写操作先出方案等你确认。</p>
+        </div>
+        <div class="step">
+          <div class="num">STEP 04</div>
+          <h3>它记</h3>
+          <p>执行结果写日志；文件操作有 manifest，可以撤销。</p>
+        </div>
+      </div>
+      <div class="demo-strip" aria-label="一次对话示例">
+        <div><span class="dim">18:30:12</span> <span class="prompt">你</span> · 帮我找占用内存最大的应用</div>
+        <div><span class="dim">18:30:13</span> <span class="act">奕舒·第1步</span> · 只读查询内存占用（自动执行）</div>
+        <div><span class="dim">18:30:13</span> <span class="act">结果</span> · claude · 1,200 MB · 2 个进程</div>
+        <div><span class="dim">18:30:14</span> <span class="answer">奕舒</span> · 占内存最多的是 Claude Code，其次 Cursor…</div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="trust">
+      <div class="section-head">
+        <div class="kicker">04 / 边界</div>
+        <h2>AI 可以动手，<br />但边界必须清楚。</h2>
+        <p>让 AI 操作电脑，最贵的不是模型，是信任。奕舒的每一步都尽量可看见、可撤销、可追溯。</p>
+      </div>
+      <div class="trust-panel">
+        <div class="trust-copy">
+          <ul class="checklist">
+            <li><span><b>数据留在本地。</b> 索引、日志、整理清单、健康记录都在你自己的电脑里；AI 对话从你本机的 Claude CLI 发起，可接内测网关或你自己的登录。</span></li>
+            <li><span><b>写操作先确认。</b> 复杂任务先出方案和命令，你点「执行」才动电脑。</span></li>
+            <li><span><b>只读查询自动执行。</b> 查进程、查内存、看控件树不打扰你。</span></li>
+            <li><span><b>危险命令有黑名单。</b> 格式化、分区、关机、直接删 C 盘根会被拦。</span></li>
+            <li><span><b>可撤销。</b> 下载整理写 manifest，说「撤销整理」即可恢复。</span></li>
+            <li><span><b>不是远程控制。</b> 常驻托盘，但可随时退出；没有远程桌面或远程控制通道，AI 对话从你本机的 Claude CLI 发起。</span></li>
+            <li><span><b>不截图。</b> GUI 优先走 UIA 文本树，不把屏幕像素传给模型。</span></li>
+          </ul>
+        </div>
+        <div class="log-card" aria-label="本地执行记录示例">
+          <div class="log-head">
+            <span>logs/chat.log</span>
+            <span class="local">LOCAL</span>
+          </div>
+          <div class="log-body"><span class="time">2026-12-03 18:30:12</span> <span class="you">| 你 |</span> 整理下载文件夹
+<span class="time">2026-12-03 18:30:13</span> <span class="act">| 整理方案 |</span> 12 个文件 → 图片 5 · 文档 3 · 压缩包 2 · 其他 2
+<span class="time">2026-12-03 18:30:24</span> <span class="act">| 执行 |</span> 你确认后移动 12 个文件
+<span class="time">2026-12-03 18:30:25</span> <span class="res">| 结果 |</span> 已整理到 Downloads\_整理，manifest 已写入
+<span class="time">2026-12-03 18:31:02</span> <span class="you">| 你 |</span> 撤销整理
+<span class="time">2026-12-03 18:31:03</span> <span class="act">| 撤销整理 |</span> 恢复 12 个文件到下载文件夹</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="who">
+      <div class="section-head">
+        <div class="kicker">05 / 给谁</div>
+        <h2>给每天用 Windows 的人</h2>
+        <p>不是给所有人。是给愿意把重复操作交给 AI 的人。</p>
+      </div>
+      <div class="audience-grid">
+        <article class="audience">
+          <div class="tag">EVERYDAY</div>
+          <h3>不想再记快捷键的人</h3>
+          <p>打开应用、找文件、开关任务栏、整理下载——一句话，不用翻菜单。</p>
+        </article>
+        <article class="audience">
+          <div class="tag">AI POWER USER</div>
+          <h3>想把 Claude 变成操作层的人</h3>
+          <p>聊天不够，想让它看窗口、读控件、执行命令，并且知道自己做了什么。</p>
+        </article>
+        <article class="audience">
+          <div class="tag">DEEP WORK</div>
+          <h3>讨厌重复劳动的人</h3>
+          <p>清理、归档、整理、监控，交给奕舒；注意力留给真正重要的事。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="origin-section reveal">
+      <div class="origin-card">
+        <div class="origin-label">ORIGIN / 它怎么来的</div>
+        <p>
+          它最初不是产品。只是我的 C 盘快满了，买过清理软件的会员，后来想：为什么不让 Claude 直接帮我处理？
+          它做得比预期好。于是我意识到，AI 时代不该再靠一层层 UI 去用电脑——该有一个入口，
+          直接用意图处理硬件、软件和文件。
+        </p>
+        <div class="origin-sign">—— 一个普通用户的起点</div>
+      </div>
+    </section>
+
+    <section class="vision reveal">
+      <div class="eyes" aria-hidden="true">
+        <span class="eye"></span>
+        <span class="eye"></span>
+      </div>
+      <blockquote>
+        AI 时代，用户不必再麻烦地<em>操作电脑</em>。<br />
+        GUI 会退到创作与例外，日常交给<em>意图</em>。
+      </blockquote>
+      <div class="attribution">— 奕舒的产品信条</div>
+    </section>
+
+    <section class="cta-section reveal" id="beta">
+      <div class="cta-panel">
+        <div>
+          <div class="cta-kicker">BETA / WINDOWS x64</div>
+          <h2>下载 Windows 内测包</h2>
+          <p>首批内测免费。安装后常驻托盘，<b>Alt+Shift+Y</b> 唤起；首次启动可一键安装 Claude Code CLI，不需要 Node.js。内测码由服务端提供额度，不需要自己的 Claude 订阅。</p>
+          <div class="cta-note" id="dl-meta">版本 0.1.0 · 2.8 MB · Windows 10/11 x64 · 未签名 MSI 安装包</div>
+          <details class="dl-notes">
+            <summary>安装前请读：它未签名，也会被 SmartScreen 拦一下</summary>
+            <ul>
+              <li><b>不是病毒。</b> 外壳是外星人，核是本地桌面伙伴：不截屏、不传文件、没有远程控制通道。</li>
+              <li><b>未签名。</b> SmartScreen 提示时选「更多信息 → 仍要运行」；校验值见下方，可自行核对。</li>
+              <li><b>AI 引擎。</b> 首次启动可一键安装 Claude Code CLI（官方安装器，不需要 Node.js）；也可以直接使用本机 Claude 登录或自己的 API Key。</li>
+              <li><b>可退出。</b> 托盘右键退出，会还原壁纸与任务栏；所有记录写在本地 <code>logs/</code>。</li>
+              <li><b>内测版。</b> 接口、界面与安装方式都可能变化；遇到问题请把执行记录发给奕舒。</li>
+            </ul>
+          </details>
+          <div class="cta-note">SHA256 <span class="hash" id="dl-hash">9a0b7d70d90328542820cd46a559712c0e23640ca4d399e5dd5d4447789dc482</span></div>
+          <div class="redeem-box">
+            <div class="redeem-label">已有内测码？先验证</div>
+            <div class="redeem-row">
+              <input id="redeemCode" type="text" autocomplete="off" spellcheck="false" placeholder="粘贴内测码" />
+              <button id="redeemVerify" type="button" data-umami-event="redeem-verify">验证</button>
+            </div>
+            <div class="redeem-result" id="redeemResult">验证只检查有效性，不会消耗额度。</div>
+            <div class="redeem-help">还没有内测码？内测码由发放人私发，官网不公开。</div>
+          </div>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="downloads/YishuPulse_0.1.0_x64_en-US.msi" download data-umami-event="download-msi" data-umami-event-version="0.1.0">下载内测包 <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="#trust">先看安全边界</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        YishuPulse · 奕舒 <span style="color:var(--faint)">/ Windows 桌面 AI 伙伴</span>
+      </div>
+      <div class="footer-links">
+        <a href="#why">为什么</a>
+        <a href="#abilities">能力</a>
+        <a href="#trust">边界</a>
+        <a href="#beta">下载</a>
+      </div>
+      <div>© <span id="year">2026</span> YishuPulse</div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const year = document.getElementById('year');
+      if (year) year.textContent = new Date().getFullYear();
+
+      const items = document.querySelectorAll('.reveal');
+      const revealAll = () => items.forEach((item) => item.classList.add('in'));
+      if (!('IntersectionObserver' in window)) {
+        revealAll();
+        return;
+      }
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      items.forEach((item) => observer.observe(item));
+      // 兜底：即使观察器没触发，也不让内容永远不可见
+      window.setTimeout(revealAll, 2200);
+
+      // 直接访问 #beta / #trust 等锚点时，等布局完成后再定位
+      if (location.hash) {
+        requestAnimationFrame(() => {
+          const target = document.querySelector(location.hash);
+          if (target) target.scrollIntoView({ block: 'start' });
+        });
+      }
+    })();
+  </script>
+  <script>
+    (() => {
+      const input = document.getElementById('redeemCode');
+      const button = document.getElementById('redeemVerify');
+      const result = document.getElementById('redeemResult');
+      if (!input || !button || !result) return;
+
+      async function verify() {
+        const code = input.value.trim();
+        if (!code) {
+          result.className = 'redeem-result error';
+          result.textContent = '请先输入内测码。';
+          input.focus();
+          return;
+        }
+        button.disabled = true;
+        result.className = 'redeem-result';
+        result.textContent = '验证中…';
+        try {
+          const response = await fetch('/ai/auth/redeem', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ code }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (response.ok && data.ok) {
+            result.className = 'redeem-result ok';
+            result.textContent = '内测码有效。下载安装后，在卡片的「AI 引擎」里输入同一个码即可。';
+          } else {
+            result.className = 'redeem-result error';
+            result.textContent = data?.error?.message || '内测码无效或已过期。';
+          }
+        } catch {
+          result.className = 'redeem-result error';
+          result.textContent = '验证服务暂时不可用，请稍后再试。';
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      button.addEventListener('click', () => void verify());
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          void verify();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
